@@ -43,7 +43,8 @@ canvas#c.drag{cursor:grabbing}
 #top>*{pointer-events:auto}
 h1{margin:0;font-size:clamp(25px,2.35vw,36px);font-weight:500;line-height:1.08;letter-spacing:-.022em;white-space:nowrap}
 #when{margin:.45em 0 0;font-size:15px}
-#when span{display:block}
+#when span{display:block;min-height:1.4em}
+body:not(.ready) #knob,body:not(.ready) #scale{visibility:hidden}
 #find{position:relative;margin-top:14px}
 #q{width:100%;height:44px;border:0;border-radius:10px;padding:0 14px 0 42px;background:#fff;color:#0d1a3a;font-size:16px;outline:0;box-shadow:0 2px 14px rgba(4,9,28,.28)}
 #q::placeholder{color:#56617f;opacity:1}
@@ -226,8 +227,6 @@ footer{position:fixed;left:var(--pad);right:var(--pad);bottom:calc(max(var(--pad
 #tip{position:fixed;left:0;top:0;pointer-events:none;background:#fff;color:#0d1a3a;padding:9px 13px 10px;border-radius:8px;line-height:1.35;max-width:280px;opacity:0;transition:opacity .15s;z-index:5;box-shadow:0 4px 18px rgba(4,9,28,.3)}
 #tip b{display:block;font-weight:600}
 #say{position:fixed;left:50%;bottom:calc(var(--foot) + 22px);transform:translateX(-50%);background:#fff;color:#0d1a3a;border-radius:9px;padding:11px 16px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:6;max-width:calc(100vw - 40px)}
-#wait{position:fixed;inset:auto 0 50%;text-align:center;transition:opacity .4s;pointer-events:none}
-.ready #wait{opacity:0}
 dialog{border:0;border-radius:14px;padding:clamp(20px,3vw,36px);width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 48px);background:#fff;color:#101b38;overflow:auto;font-size:16px}
 dialog::backdrop{background:rgba(8,14,34,.55)}
 dialog h2{margin:0 0 .7em;font-size:26px;font-weight:600;letter-spacing:-.015em;line-height:1.1}
@@ -258,6 +257,7 @@ body.quiet>*:not(canvas#c){visibility:hidden}
  .d svg{width:22px;height:22px}
  #about2{display:grid!important}
  #top{width:auto;right:var(--pad)}
+ body.wet #say{bottom:calc(var(--foot) + 172px)}
  h1{font-size:23px}
  #when{margin-top:3px;font-size:14px}
  #find{margin-top:10px}
@@ -290,18 +290,38 @@ body.quiet>*:not(canvas#c){visibility:hidden}
 @media(max-height:560px) and (min-width:761px){#fact,#layers{display:none}#zr{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<style>
+#load{position:absolute;inset:0;z-index:9;background:linear-gradient(#0a1330,#0b1432,#0c1637,#0f1a3f,#111d46,#14214d,#152351);color:#fff;transition:opacity .45s}
+#load.gone{opacity:0;pointer-events:none}
+#load img{position:absolute;object-fit:contain}
+#load img{left:calc(0px + 29px);top:calc(26.1px + 15.44vh);width:calc(100% - 0px - 285px);height:calc(100% - (26.1px + 15.44vh) - (116.2px + -0.35vh))}
+#load p{position:absolute;left:calc(0px + 20px);right:20px;bottom:52px;margin:0;text-align:center;font-size:17px;font-weight:500;line-height:1.4}
+#load .n{font-variant-numeric:tabular-nums}
+#load i{display:block;position:relative;width:260px;max-width:80%;height:6px;margin:10px auto 0;border-radius:3px;overflow:hidden}
+#load i:before{content:'';position:absolute;inset:0;background:#fff;opacity:.25}
+#load .b{display:block;position:relative;width:3%;height:100%;border-radius:3px;background:#fff;transition:width .3s}
+@media (max-width:760px){#load{background:linear-gradient(#0a1330,#0b1432,#0c1638,#0f1a3f,#111e46,#13214d,#152351)}
+#load img{left:calc(0px + 0px);top:calc(262px);width:calc(100% - 0px - 0px);height:calc(100% - (262px) - (338px))}
+#load p{left:10px;right:10px;bottom:40px}}
+@media (prefers-reduced-motion:reduce){#load,#load .b{transition:none}}
+#load{z-index:auto}
+#load p{z-index:9;left:110px;right:200px}
+#load .w{color:inherit}
+@media (max-width:760px){#load p{left:70px;right:16px}}
+</style>
 </head>
 <body>
 <canvas id="c" aria-label="3D map of Switzerland. Drag to move, scroll to zoom."></canvas>
+<div id="load"><picture><source media="(max-width:760px)" srcset="start-phone.webp"><img src="start.webp" alt="" fetchpriority="high"></picture><p role="status"><span class="w">The map is loading</span> <span class="n"></span><i><b class="b"></b></i></p></div><script>{const G={"d":{"w":[800,960,1120,1288,1440,1600,1920,2240,2560],"h":[580,660,740,820,900,980,1080,1240,1440],"v":[[37,217,454,247],[203,193,454,247],[302,145,513,279],[334,123,618,334],[314,81,657,355],[324,30,792,426],[432,3,844,453],[697,3,844,453],[857,3,844,453],[51,248,549,298],[74,220,596,323],[139,184,661,358],[306,123,674,365],[244,92,830,447],[272,27,921,495],[458,3,1001,537],[618,3,1001,537],[778,3,1001,537],[1,253,642,348],[87,226,741,401],[2,182,821,444],[130,161,856,462],[204,85,930,501],[227,60,1032,555],[385,6,1147,615],[545,6,1147,615],[705,6,1147,615],[5,309,741,402],[0,223,855,463],[67,197,949,512],[2,173,989,533],[123,149,1031,555],[191,91,1120,602],[237,-1,1326,710],[455,-1,1326,710],[615,-1,1326,710],[0,324,796,432],[-1,275,958,518],[-1,197,1063,573],[88,192,1108,597],[29,165,1155,622],[118,124,1204,648],[130,-3,1486,795],[374,-3,1486,795],[534,-3,1486,795],[-1,351,799,434],[8,290,941,510],[3,273,1110,600],[13,176,1258,677],[62,165,1311,705],[0,134,1339,720],[30,4,1618,866],[308,4,1618,866],[468,4,1618,866],[1,325,795,433],[0,273,956,519],[6,301,1104,597],[0,171,1275,688],[10,147,1415,762],[12,131,1571,844],[0,72,1674,897],[165,2,1822,974],[366,2,1822,974],[3,421,792,432],[3,370,951,518],[-2,315,1120,608],[8,268,1267,686],[0,215,1434,774],[2,166,1591,857],[16,91,1881,1009],[-2,33,2048,1096],[208,1,2136,1142],[0,539,798,437],[-1,487,958,522],[6,439,1104,601],[5,385,1274,692],[11,340,1412,765],[-2,282,1598,863],[13,194,1887,1016],[0,89,2231,1196],[8,-2,2534,1354]]},"p":{"w":[320,360,390,430,600,760],"h":[560,640,740,844,932,1024],"v":[[92,183,136,86],[112,183,136,86],[127,183,136,86],[147,183,136,86],[232,183,136,86],[313,184,134,84],[21,180,278,174],[41,180,278,174],[56,180,278,174],[76,180,278,174],[161,180,278,174],[241,180,278,174],[-1,224,322,202],[-2,209,363,227],[-2,199,394,246],[-3,184,435,272],[73,177,453,283],[153,178,453,283],[0,287,319,200],[0,273,360,225],[0,262,390,244],[-1,247,431,269],[-4,184,607,378],[64,176,632,393],[1,340,319,200],[0,326,360,225],[0,315,390,244],[0,300,431,269],[-3,237,606,378],[-6,179,773,480],[-2,394,324,203],[-2,379,365,229],[-3,368,395,248],[-3,353,437,273],[-7,289,614,383],[-11,230,783,487]]}},m=document.querySelector('#load img'),g=innerWidth>760?G.d:G.p,f=(L,v)=>{let i=0;while(i<L.length-2&&v>L[i+1])i++;return[i,Math.max(0,Math.min(1,(v-L[i])/(L[i+1]-L[i])))]},[i,a]=f(g.w,innerWidth),[j,b]=f(g.h,innerHeight),n=g.w.length,at=k=>{const q=(y,x)=>g.v[y*n+x][k];return(q(j,i)*(1-a)+q(j,i+1)*a)*(1-b)+(q(j+1,i)*(1-a)+q(j+1,i+1)*a)*b};['left','top','width','height'].forEach((s,k)=>m.style[s]=at(k)+'px');m.style.objectFit='fill'}</script>
 <div id="veil"></div>
 <div id="labels" aria-hidden="true"></div>
 <div id="pin" aria-hidden="true"></div>
 <div id="flags" aria-hidden="true"></div>
-<p id="wait" role="status">Loading the country</p>
 
 <div id="top">
   <h1 id="title">Switzerland right now</h1>
   <p id="when"><span id="date"></span><span id="sunny"></span></p>
+  <script>document.getElementById("date").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Zurich"})</script>
   <div id="find">
     <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7.500" cy="7.500" r="5.500"/><path d="M12 12l4.500 4.500"/></svg>
     <input id="q" type="search" placeholder="Find a town or mountain" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hits" aria-label="Find a town or mountain">
@@ -370,6 +390,18 @@ body.quiet>*:not(canvas#c){visibility:hidden}
   <p>Made by <a href="https://www.nishantmodi.com" rel="noopener">Nishant Modi</a> in Zurich, who also writes <a href="https://www.hellobuilder.ai" rel="noopener">HelloBuilder</a>, a newsletter about robots and AI.</p>
   <form method="dialog"><button>Close</button></form>
 </dialog>
-<script type="module" src="app.js?my2v90ji"></script>
+<script>(() => {
+  const L = document.getElementById('load'), $ = s => L.querySelector(s), ALL = 1359558 || 4e6, F = window.fetch, val = {}; let got = 0, on = true, typed = null, hit = null;
+  const say = t => { $('.w').textContent = t }, key = b => b.id ? '#' + b.id : b.textContent.replace(/\s+/g, ' ').trim();
+  const add = window.mapBytes = n => { got += n; if (on) { const p = Math.min(99, Math.round(got / ALL * 100)) + '%'; $('.b').style.width = p; $('.n').textContent = p } };
+  window.fetch = async (u, o) => { if (!on) return F(u, o); let r; for (let k = 0; ; k++) try { r = await F(u, o); break } catch (e) { if (k > 2 || o) throw e; await new Promise(r => setTimeout(r, 500 * (k + 1))) } if (!r.ok || !r.body || !on) return r; return new Response(r.body.pipeThrough(new TransformStream({ transform(c, k) { add(c.byteLength); k.enqueue(c) } })), { status: r.status, headers: r.headers }) };
+  const inp = e => { if (on && e.target.id) typed = { id: e.target.id, v: e.target.value } }, sub = e => { if (on) { e.preventDefault(); e.stopPropagation(); say('The map is loading, then you can go on') } }, clk = e => { if (!on || !e.isTrusted) return; const b = e.target.closest('button'); if (!b || L.contains(b)) return; e.preventDefault(); e.stopPropagation(); hit = key(b); say('The map is loading, then this opens') };
+  addEventListener('input', inp, true); addEventListener('submit', sub, true); addEventListener('click', clk, true);
+  const end = () => { if (!on) return; on = false; window.fetch = F; removeEventListener('input', inp, true); removeEventListener('submit', sub, true); removeEventListener('click', clk, true); $('.b').style.width = '100%';
+    requestAnimationFrame(() => requestAnimationFrame(() => { L.classList.add('gone'); setTimeout(() => L.remove(), 600); if (typed?.v) { const e = document.getElementById(typed.id); if (e) { e.focus({ preventScroll: true }); e.value = typed.v; e.dispatchEvent(new Event('input', { bubbles: true })) } } else if (hit) [...document.querySelectorAll('button')].find(b => key(b) === hit)?.click() })) };
+  for (const k of ['ready', 'loaded']) Object.defineProperty(window, k, { configurable: true, get: () => val[k], set(v) { val[k] = v; if (v) end() } });
+  window.noMap = () => { if (on) { say('The map could not load. Reload the page to try again.'); $('.n').textContent = ''; $('i').remove() } };
+})();</script>
+<script type="module" src="app.js?my4jgego"></script>
 </body>
 </html>
